@@ -1,0 +1,102 @@
+import java.util.*;
+
+public class CricketScoreEntry {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("🏏 Cricket Score Entry System 🏏");
+        System.out.print("Enter Batsman name: ");
+        String striker = sc.nextLine();
+
+        System.out.print("Enter Non-Striker name: ");
+        String nonStriker = sc.nextLine();
+
+        System.out.print("Enter number of overs: ");
+        int overs = sc.nextInt();
+        sc.nextLine();
+
+        int totalRuns = 0;
+        int wickets = 0;
+        int ballsBowled = 0;
+
+        List<String> batsmen = new ArrayList<>();
+        batsmen.add(striker);
+        int currentBatsmanIndex = 0;
+
+        for (int over = 1; over <= overs; over++) {
+            System.out.print("\nEnter Bowler name for Over " + over + ": ");
+            String bowler = sc.nextLine();
+
+            int bounceCount = 0;
+            int ballsInOver = 0;
+
+            while (ballsInOver < 6) {
+                System.out.print("Ball " + (ballsInOver + 1) + ": Enter runs or code (WD/NB/W/B): ");
+                String input = sc.nextLine().trim().toUpperCase();
+
+                // Handle wide ball
+                if (input.equals("WD")) {
+                    totalRuns += 1;
+                    System.out.println("Wide ball! +1 run. Re-bowl this delivery.");
+                    continue; // does not count as a legal ball
+                }
+
+                // Handle no-ball
+                if (input.equals("NB")) {
+                    totalRuns += 1;
+                    System.out.println("No ball! +1 run. Re-bowl this delivery.");
+                    continue;
+                }
+
+                // Handle bounce ball
+                if (input.endsWith("B")) {
+                    try {
+                        int run = Integer.parseInt(input.replace("B", ""));
+                        totalRuns += run + 1; // runs + bounce bonus
+                        bounceCount++;
+                        System.out.println("Bounce ball! " + run + " + 1 bonus run");
+                        if (bounceCount == 2) {
+                            System.out.println("⚠️ Two bounce balls in this over → Next bounce ball counts as NB!");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid input for bounce ball!");
+                        continue;
+                    }
+                }
+
+                // Handle wicket
+                else if (input.equals("W")) {
+                    wickets++;
+                    System.out.println("Wicket! " + batsmen.get(currentBatsmanIndex) + " is out.");
+                    System.out.print("Enter next batsman name: ");
+                    String nextBatsman = sc.nextLine();
+                    batsmen.add(nextBatsman);
+                    currentBatsmanIndex = batsmen.size() - 1;
+                }
+
+                // Handle normal runs
+                else {
+                    try {
+                        int run = Integer.parseInt(input);
+                        totalRuns += run;
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid input! Please enter runs or valid code (WD/NB/W/B).");
+                        continue;
+                    }
+                }
+
+                ballsInOver++;
+                ballsBowled++;
+            }
+
+            System.out.println("End of Over " + over + " | Bowler: " + bowler + " | Total: " + totalRuns + "/" + wickets);
+        }
+
+        System.out.println("\n🏁 Match Summary 🏁");
+        System.out.println("Total Runs: " + totalRuns);
+        System.out.println("Wickets: " + wickets);
+        System.out.println("Overs: " + (ballsBowled / 6) + "." + (ballsBowled % 6));
+        System.out.println("Batsmen played: " + batsmen);
+        sc.close();
+    }
+}
